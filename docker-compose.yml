@@ -1,0 +1,19 @@
+services:
+  service:
+    build: .
+    ports:
+      - "80:80"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:80/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  likec4:
+    image: likec4/likec4:latest
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+    command: ["start"]
+    ports:
+      - "5173:5173"

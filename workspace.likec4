@@ -1,0 +1,51 @@
+specification {
+  element actor { style { shape person } }
+  element system
+  element container
+  element database { style { shape cylinder } }
+  element externalSystem
+
+  relationship sync
+  relationship async
+}
+
+model {
+  buyer  = actor "Buyer"
+  seller = actor "Seller"
+
+  marketplace = system "Marketplace" {
+
+    web = container "Web/Mobile App" "UI"
+
+    users = container "User Service" "Service"
+    catalog = container "Catalog Service" "Service"
+    feed = container "Feed Service" "Service"
+    orders = container "Order Service" "Service"
+    payments = container "Payment Service" "Service"
+    notifications = container "Notification Service" "Service"
+
+    buyer  .sync web "browse/order" "HTTP"
+    seller .sync web "manage catalog" "HTTP"
+
+    web .sync users "login/profile" "HTTP"
+    web .sync catalog "catalog read/write" "HTTP"
+    web .sync feed "get feed" "HTTP"
+    web .sync orders "create/order status" "HTTP"
+
+    orders -[async]-> payments "OrderCreated/StatusChanged" "events"
+    orders -[async]-> notifications "OrderStatusChanged" "events"
+  }
+
+  psp = externalSystem "Payment Provider"
+  msg = externalSystem "Notification Provider"
+
+  marketplace.payments .sync psp "charge/refund" "HTTP"
+  marketplace.notifications .sync msg "send message" "HTTP"
+}
+
+views {
+  container marketplace {
+    include *
+    autoLayout
+  }
+}
